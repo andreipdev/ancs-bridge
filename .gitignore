@@ -1,0 +1,7 @@
+# build output, installed binaries and runtime data (queue, key, logs)
+/build/
+/dist/
+/data/
+*.obj
+*.pdb
+*.ilk
