@@ -3,7 +3,6 @@ Removes ancs-bridge: stops it, unregisters the task (and the Run-key fallback),
 removes the optional firewall rules, deletes dist\.
   .\scripts\Uninstall.ps1 [-PurgeData]
 -PurgeData also deletes the data folder (queue, key, config, logs).
-Phone Link is not touched; to get it back, undo the Phone Link steps in README.md.
 #>
 param([switch]$PurgeData)
 $ErrorActionPreference = 'Stop'

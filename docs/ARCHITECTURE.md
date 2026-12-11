@@ -1,22 +1,13 @@
 # Architecture
 
-## Why ANCS, and not Phone Link's notifications?
+## ANCS in brief
 
-Windows can already show iPhone notifications through Phone Link. An earlier version of this
-project read Phone Link's Windows toasts with the `UserNotificationListener` API. It worked for
-reading, but had three problems:
-- It only saw what Phone Link chose to show.
-- It missed everything while Phone Link stalled, which happens.
-- **Removing a toast never cleared the alert on the iPhone.** This was tested.
+**ANCS** (Apple Notification Center Service) is built into iOS, and any bonded Bluetooth LE
+accessory can subscribe to it. It reports each notification as it's added, modified or
+removed. It lets the accessory fetch the text, and it can perform the notification's negative
+action ("Clear"), which clears the alert on the iPhone itself.
 
-Phone Link itself gets the notifications from the iPhone over Bluetooth LE using Apple's
-**ANCS** (Apple Notification Center Service). ANCS is built into iOS, and any bonded accessory
-can subscribe to it. It reports each notification as it's added, modified or removed. It lets
-the accessory fetch the text, and it can perform the notification's negative action
-("Clear"). This project talks ANCS directly, so it reads everything iOS shares and can really
-clear alerts.
-
-ANCS in one paragraph: the iPhone (the GATT server) exposes three characteristics.
+The iPhone (the GATT server) exposes three characteristics.
 - **Notification Source** (notify): 8-byte events: Added, Modified or Removed, with flags,
   category, count and a 32-bit UID.
 - **Control Point** (write): Get Notification Attributes, Get App Attributes, or Perform
@@ -129,7 +120,7 @@ sessions become stale.
 - **Priority:** dismissal first, then new notifications, then catch-up.
 - **Response checks.** The response assembler checks every fragment against what was asked:
   the command, the UID, and each attribute ID. Foreign or corrupt responses are counted and
-  discarded. That's what happens when another ANCS client (Phone Link) shares the link.
+  discarded. That's what happens when another ANCS client shares the link.
 - **Probe.** After 120 s without traffic, an uncached CCCD read checks the subscription. If it
   fails twice, the link is marked `stalled` and the session restarts.
 
@@ -236,14 +227,12 @@ Neither executable may import a networking DLL, and no source file may reference
 API (WinRT `Windows.Networking`/`Windows.Web`, Winsock, WinHTTP, WinINet, URL monikers,
 `HttpClient`). `scripts\Audit-NoNetwork.ps1` checks both. It runs at the end of `build.cmd`.
 
-## Coexistence with Phone Link
+## Other ANCS clients on the same PC
 
-Phone Link is another ANCS client for the same iPhone. Two clients on one link race each other:
-Control Point responses arrive on a shared Data Source, and one client can reset the other's
-subscription. The bridge survives sharing, because it validates every response, re-subscribes
-and counts contention in `status.link.contention`. It isn't designed for it, though, which is
-why the README asks you to turn Phone Link off. Keep the Bluetooth pairing; the bridge reuses
-it.
+Two ANCS clients on one link race each other: Control Point responses arrive on a shared Data
+Source, and one client can reset the other's subscription. The bridge survives this. It
+validates every response, re-subscribes, and counts contention in `status.link.contention`.
+It isn't designed for sharing, though, so run it as the only notification app for that iPhone.
 
 ## Tests
 

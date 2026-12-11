@@ -243,7 +243,7 @@ public:
             log(LogEvent::link_error, static_cast<int64_t>(step), rep, att);
         }
 
-        // Open shared: never lock Phone Link (or anyone) out.
+        // Open shared: never lock other apps out.
         auto op = co_await timed_call<gap::GattOpenStatus>(
             [&] { return svc.OpenAsync(gap::GattSharingMode::SharedReadAndWrite); }, t_.discoveryMs, abort);
         int32_t openStatus = op.value ? static_cast<int32_t>(*op.value) : -1;

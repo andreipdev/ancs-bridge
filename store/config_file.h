@@ -87,7 +87,7 @@ inline std::string safe_field(std::wstring_view k) {
 
 }  // namespace config_detail
 
-// A fresh synthetic-test marker: "NOTIF-TEST-" + 6 upper-case hex digits (same shape as v1).
+// A fresh synthetic-test marker: "NOTIF-TEST-" + 6 upper-case hex digits.
 inline std::wstring make_marker() {
     Bytes r;
     try {

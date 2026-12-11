@@ -1,4 +1,4 @@
-# ancs-bridge
+# ancs-bridge: iOS notifications on Windows
 
 Read and dismiss your **iPhone's notifications from a Windows PC**, over Bluetooth LE, through a
 small command-line tool that prints JSON. It's built so an **AI agent** (or any script) on the
@@ -6,8 +6,8 @@ PC can watch your phone's alerts: summarise them, post them somewhere you choose
 the junk on the iPhone itself.
 
 - **Windows only:** Windows 10 or 11 with Bluetooth LE. It uses WinRT Bluetooth APIs.
-- **No app on the iPhone:** it uses Apple's built-in Apple Notification Center Service (ANCS),
-  the same protocol smartwatches and Microsoft Phone Link use.
+- **iOS only, nothing to install on it:** it uses Apple Notification Center Service (ANCS),
+  which is built into iOS and is what smartwatches use. Tested with an iPhone.
 - **No cloud, no network code:** both programs are checked at build time to contain none.
   Everything stays on the PC.
 - **Any agent:** the only interface is a CLI (`ancsbridge.exe`) that prints one JSON line per
@@ -34,8 +34,8 @@ ancsbridged.exe  background process, started at logon by Task Scheduler
                                                iPhone (ANCS, built into iOS)
 ```
 
-1. Your iPhone and PC are paired over Bluetooth, the same way Phone Link pairs them. iOS then
-   offers the PC its notification stream (ANCS).
+1. Your iPhone and PC are paired over Bluetooth. iOS then offers the PC its notification
+   stream (ANCS).
 2. `ancsbridged.exe` subscribes to that stream. For every notification it fetches the app,
    title, subtitle, message and date, **redacts** them (verification codes and credentials are
    hidden, numbers, links and emails are masked, hidden Unicode is stripped) and stores the
@@ -76,27 +76,14 @@ service against a simulated iPhone.
 
 ### 2. Pair the iPhone (if it isn't already)
 
-If you have used Phone Link with this iPhone, it's already paired; skip ahead.
+On the iPhone open Settings > Bluetooth and keep that screen open. On the PC go to Settings >
+Bluetooth & devices > Add device > Bluetooth, pick the iPhone, and confirm the code on both. On
+the iPhone, tap (i) next to the PC and turn on **Share System Notifications**.
 
-Otherwise: on the iPhone open Settings > Bluetooth and keep that screen open. On the PC go to
-Settings > Bluetooth & devices > Add device > Bluetooth, pick the iPhone, and confirm the code
-on both. On the iPhone, tap (i) next to the PC and turn on **Share System Notifications**.
+Only one app on the PC should read the iPhone's notifications. If another app already does,
+turn it off, but keep the Bluetooth pairing.
 
-### 3. Turn Phone Link off (keep the pairing)
-
-The iPhone serves one notification stream, and Phone Link and this bridge can't share it
-reliably. If you use Phone Link with this iPhone:
-
-1. Phone Link > Settings > General: turn off *Start Phone Link when I sign in to Windows*.
-2. Windows Settings > Bluetooth & devices > Mobile devices: turn *Phone Link* off (labels vary
-   by Windows build).
-3. Windows Settings > Apps > Installed apps > Phone Link > ... > Advanced options: set *Let this
-   app run in background* to Never, then press *Terminate*.
-
-Don't remove the iPhone from Windows Bluetooth or from Phone Link. The bridge reuses that
-pairing.
-
-### 4. Install
+### 3. Install
 
 ```powershell
 .\scripts\Install.ps1
@@ -106,7 +93,7 @@ This copies the two exes to `dist\` and registers a per-user Task Scheduler task
 The task runs at logon, plus a 15-minute watchdog that does nothing while the service runs. It
 then starts the service. No admin rights, no Windows service, no driver.
 
-### 5. Check the connection
+### 4. Check the connection
 
 ```powershell
 .\dist\ancsbridge.exe status
@@ -115,7 +102,7 @@ then starts the service. No admin rights, no Windows service, no driver.
 With the iPhone unlocked and nearby, `link.state` should reach `ready` within a few seconds.
 `.\dist\ancsbridge.exe devices` lists the bonded devices that offer ANCS.
 
-### 6. Try it in test mode
+### 5. Try it in test mode
 
 A fresh install is in **synthetic** (test) mode. It stores only notifications that contain a
 random marker, such as `NOTIF-TEST-4F2A91`, and dismissal is **disabled**.
@@ -137,7 +124,7 @@ To try dismissal on test alerts only:
 .\dist\ancsbridge.exe dismiss --handle <handle from read>
 ```
 
-### 7. Go live
+### 6. Go live
 
 ```powershell
 .\dist\ancsbridge.exe config set --name mode --value live
@@ -239,8 +226,7 @@ decides. The lists and limits above are how you restrict that, if you want to.
 
 ## Limits
 
-- One iPhone at a time.
-- Phone Link has to stay off for that iPhone (see step 3).
+- One iPhone at a time, and one notification app per PC (see step 2).
 - ANCS has no history. An alert that arrives **and** is cleared while the iPhone is out of
   range is never seen.
 - The PC must be on, and you signed in, for alerts to be captured. The queue fills while the
@@ -255,8 +241,7 @@ decides. The lists and limits above are how you restrict that, if you want to.
 .\scripts\Uninstall.ps1 -PurgeData
 ```
 
-This removes the task, `dist\` and (with `-PurgeData`) `data\`. To use Phone Link again, undo
-step 3.
+This removes the task, `dist\` and (with `-PurgeData`) `data\`.
 
 ## Repository layout
 
@@ -277,7 +262,7 @@ step 3.
 
 ANCS is documented in Apple's *Apple Notification Center Service (ANCS) Specification*. This
 project is not affiliated with or endorsed by Apple or Microsoft. iPhone and iOS are trademarks
-of Apple Inc.; Windows and Phone Link are trademarks of Microsoft.
+of Apple Inc.; Windows is a trademark of Microsoft.
 
 ## License
 
